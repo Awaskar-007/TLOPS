@@ -33,7 +33,7 @@ app.use((req, res, next) => {
 
 // Serve Digital Asset Links for Android TWA verification (without exposing other dotfiles like .env)
 app.get('/.well-known/assetlinks.json', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', '.well-known', 'assetlinks.json'));
+    res.sendFile(path.join(__dirname, '..', '.well-known', 'assetlinks.json'), { dotfiles: 'allow' });
 });
 
 // Serve frontend static assets (HTML, CSS, JS) from project root
