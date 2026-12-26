@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onrender.tlops.twa",
+      "sha256_cert_fingerprints": [
+        "29:14:29:A9:44:CD:EC:45:86:51:EA:FB:BA:11:D3:A5:1F:55:BF:95:3C:83:07:24:54:37:1B:0A:26:D3:86:A6"
+      ]
+    }
+  }
+]
