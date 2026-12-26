@@ -8,9 +8,10 @@
  * 4. Fallback to localStorage if backend is offline
  */
 
-const API_BASE = window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1')
-    ? window.location.origin
-    : 'http://localhost:5000';
+const isStaticPreview = window.location.port === '5500' || window.location.protocol === 'file:';
+const API_BASE = isStaticPreview
+    ? 'https://tlops.onrender.com'
+    : window.location.origin;
 
 const TlopsApi = {
     // 0. Server Health Check
