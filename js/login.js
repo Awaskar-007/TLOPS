@@ -7,6 +7,20 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // ----- Persistent Login Check (Auto-redirect if already signed in) -----
+    if (typeof getData === 'function') {
+        const savedUser = getData('currentUser');
+        const savedRole = savedUser && savedUser.role ? savedUser.role : getData('tinkerlab_role');
+        if (savedRole === 'teacher') {
+            window.location.replace('./teacher/dashboard.html');
+            return;
+        }
+        if (savedRole === 'student') {
+            window.location.replace('./student/dashboard.html');
+            return;
+        }
+    }
+
     // ----- Elements -----
     const studentRoleBtn = document.getElementById('studentRoleBtn');
     const teacherRoleBtn = document.getElementById('teacherRoleBtn');
@@ -138,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (touched.email) displayFieldError(emailInput, emailError, validateEmail().message);
             updateFormValidity();
         });
+        emailInput.addEventListener('change', updateFormValidity);
         emailInput.addEventListener('blur', () => {
             touched.email = true;
             displayFieldError(emailInput, emailError, validateEmail().message);
@@ -150,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (touched.password) displayFieldError(passwordInput, passwordError, validatePassword().message);
             updateFormValidity();
         });
+        passwordInput.addEventListener('change', updateFormValidity);
         passwordInput.addEventListener('blur', () => {
             touched.password = true;
             displayFieldError(passwordInput, passwordError, validatePassword().message);
@@ -157,8 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Initialise form state (button disabled)
+    // Re-check validity shortly after load in case browser password autofill populated fields
     updateFormValidity();
+    setTimeout(updateFormValidity, 200);
+    setTimeout(updateFormValidity, 700);
 
     // ----- Form submission (MongoDB Atlas Authentication) -----
     if (signInForm) {
@@ -166,6 +184,15 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             touched.email = true;
             touched.password = true;
+
+            const emailCheck = validateEmail();
+            const pwdCheck = validatePassword();
+            displayFieldError(emailInput, emailError, emailCheck.message);
+            displayFieldError(passwordInput, passwordError, pwdCheck.message);
+            if (!emailCheck.valid || !pwdCheck.valid) {
+                return;
+            }
+
             const emailVal = emailInput.value.trim().toLowerCase();
             const pwdVal = passwordInput.value;
 
